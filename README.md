@@ -19,34 +19,28 @@
 * SQL схемасы және сұраныстары: [schema.sql](docs/database/schema.sql)
 * SQL сұраныстарының нәтижесі: [query-results.png](docs/database/query-results.png)
 
+## Талаптар (UI үшін нөмірленген)
+Т1 — демо пайдаланушыны таңдау; Т2 — басты бет және GPS; Т3 — офлайн карталар; Т4 — SOS жіберу; Т5 — SOS мәртебесін көру; Т6 — байланыс қатесі және валидация. Нөмірлер бұрынғы UI кестесінен сақталды.
+
 ## Интерфейс
+[Навигация PNG](docs/ui/navigation.png) · [Draw.io](docs/ui/navigation.drawio) · [Бағалау](docs/ui/evaluation.md)
 
-### Навигация диаграммасы және экран макеттері
-* Навигация диаграммасы: [navigation.png](docs/ui/navigation.png) ([navigation.drawio](docs/ui/navigation.drawio))
-* 01. Кіру экраны: [01-login.png](docs/ui/screens/01-login.png) ([01-login.drawio](docs/ui/screens/01-login.drawio))
-* 02. Басты бет: [02-home.png](docs/ui/screens/02-home.png) ([02-home.drawio](docs/ui/screens/02-home.drawio))
-* 03. Офлайн карталар тізімі: [03-maps-list.png](docs/ui/screens/03-maps-list.png) ([03-maps-list.drawio](docs/ui/screens/03-maps-list.drawio))
-* 04. SOS шақыру формасы: [04-sos-form.png](docs/ui/screens/04-sos-form.png) ([04-sos-form.drawio](docs/ui/screens/04-sos-form.drawio))
-* 05. SOS сұраулары мен мәртебесі: [05-sos-status.png](docs/ui/screens/05-sos-status.png) ([05-sos-status.drawio](docs/ui/screens/05-sos-status.drawio))
-* 06. Қате хабарламасы экраны: [06-error-state.png](docs/ui/screens/06-error-state.png) ([06-error-state.drawio](docs/ui/screens/06-error-state.drawio))
-* Интерфейсті бағалау: [evaluation.md](docs/ui/evaluation.md)
+| Экран | Талап | Кесте және бағандар |
+|---|---|---|
+| [01-login](docs/ui/screens/01-login.png) ([drawio](docs/ui/screens/01-login.drawio)) | Т1 | users.user_id, phone, full_name, role_name |
+| [02-home](docs/ui/screens/02-home.png) ([drawio](docs/ui/screens/02-home.drawio)) | Т2 | users.full_name, role_name; sos_requests.latitude, longitude (демо GPS) |
+| [03-maps-list](docs/ui/screens/03-maps-list.png) ([drawio](docs/ui/screens/03-maps-list.drawio)) | Т3 | offline_maps.map_id, region_name, route_title, difficulty_level, size_mb; map_assignments.user_id, map_id, status |
+| [04-sos-form](docs/ui/screens/04-sos-form.png) ([drawio](docs/ui/screens/04-sos-form.drawio)) | Т4 | sos_requests.user_id, map_id, latitude, longitude, delivery_mode, status (авто); sos_id (SERIAL) |
+| [05-sos-status](docs/ui/screens/05-sos-status.png) ([drawio](docs/ui/screens/05-sos-status.drawio)) | Т5 | sos_requests.sos_id, user_id, latitude, longitude, delivery_mode, status; users.full_name |
+| [06-error-state](docs/ui/screens/06-error-state.png) ([drawio](docs/ui/screens/06-error-state.drawio)) | Т6 | sos_requests.latitude, longitude, delivery_mode, status |
 
-### Түстер кестесі (4 түс)
+### Түстер (5)
+| HEX | Қолданылуы |
+|---|---|
+| #1E3A8A | Жіберілді, навигация |
+| #F59E0B | Кезекте тұр, Кэште сақталды, офлайн ескерту |
+| #16A34A | Қабылданды, Жүктелді, Расталды |
+| #334155 | Жабылды, мәтін, валидация |
+| #FFFFFF | Фон |
 
-| Түс атауы | HEX коды | Қолданылуы / `status` мәні |
-| :--- | :--- | :--- |
-| Қою көк | `#1E3A8A` | Негізгі тақырып және негізгі навигация/әрекет батырмалары |
-| Сары | `#F59E0B` | `pending` / күтудегі немесе офлайн кезектегі (`OFFLINE_QUEUE`) күй |
-| Жасыл | `#16A34A` | `approved` / расталған немесе белсенді (`ONLINE` / жүктелген) күй |
-| Қызыл | `#DC2626` | `rejected` / қабылданбаған күй және қате хабарламалары |
-
-### Сәйкестік кестесі
-
-| Экран | Талап | Кесте және бағандар (`schema.sql` / деректер) |
-| :--- | :--- | :--- |
-| `01-login` (Кіру) | Т1 | `users` (`phone`, `full_name`, `role`) |
-| `02-home` (Басты бет) | Т2 | `offline_maps`, `sos_requests` (байланыс/офлайн күйі және негізгі бөлімдер) |
-| `03-maps-list` (Офлайн карталар тізімі) | Т3 | `offline_maps` (`title`, `difficulty`, `size_mb`, `status` — 13-апта `INSERT` деректері) |
-| `04-sos-form` (SOS шақыру формасы) | Т4 | `sos_requests` (`user_id`, `map_id`, `latitude`, `longitude`, `delivery_mode` — 12-апта Sequence) |
-| `05-sos-status` (SOS сұраулары мен мәртебесі) | Т5 | `sos_requests` / `rescue_dispatches` (`id`, `latitude`, `longitude`, `delivery_mode`, `status`) |
-| `06-error-state` (Қате хабарламасы) | Т6 | `sos_requests` тексеруі (`latitude`, `longitude`, `delivery_mode` және Sequence `alt` қате тармағы) |
+Карталар Ақеркенің тағайындаулары бойынша көрсетіледі. Тағайындалмаған — интерфейс белгісі, SQL мәртебесі емес. Кіру — демо профиль таңдау, себебі schema.sql құпиясөзді сақтамайды. Sequence alt: байланыс жоқ болса жергілікті кезекке сақталады. Валидация жіберуге дейін орындалады. Диспетчер және әкімші интерфейстері бұл алты экранға кірмейді.
